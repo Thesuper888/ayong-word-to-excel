@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ayong Word to Excel</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 640px;
+      margin: 40px auto;
+      padding: 0 16px;
+      line-height: 1.5;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    .section {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input,
+    textarea,
+    button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      font-size: 16px;
+      font-family: Arial, sans-serif;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .buttons {
+      display: grid;
+      gap: 10px;
+    }
+
+    button {
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Ayong Word to Excel</h1>
+
+  <div class="section">
+    <label for="inputText">Input</label>
+    <input id="inputText" type="text" placeholder="Type any word or text" />
+  </div>
+
+  <div class="section buttons">
+    <button id="showOutputBtn" type="button">Show Output</button>
+    <button id="exportExcelBtn" type="button">Export to Excel</button>
+  </div>
+
+  <div class="section">
+    <label for="outputText">Output</label>
+    <textarea id="outputText" readonly placeholder="Converted output will appear here"></textarea>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    const inputText = document.getElementById('inputText');
+    const outputText = document.getElementById('outputText');
+    const showOutputBtn = document.getElementById('showOutputBtn');
+    const exportExcelBtn = document.getElementById('exportExcelBtn');
+
+    function getConvertedText() {
+      return `ayong type: ${inputText.value}`;
+    }
+
+    showOutputBtn.addEventListener('click', () => {
+      outputText.value = getConvertedText();
+    });
+
+    exportExcelBtn.addEventListener('click', () => {
+      const convertedText = outputText.value || getConvertedText();
+      outputText.value = convertedText;
+
+      const workbook = XLSX.utils.book_new();
+      const worksheet = XLSX.utils.aoa_to_sheet([]);
+
+      worksheet['B12'] = {
+        t: 's',
+        v: convertedText,
+        s: {
+          font: {
+            bold: true,
+            name: 'Arial',
+            sz: 20
+          }
+        }
+      };
+
+      worksheet['!ref'] = 'B12';
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+
+      XLSX.writeFile(workbook, 'ayong-output.xlsx', { cellStyles: true });
+    });
+  </script>
+</body>
+</html>
